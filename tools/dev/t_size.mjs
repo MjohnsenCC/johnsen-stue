@@ -1,0 +1,6 @@
+import { finger } from './lib.mjs';
+// title, room and menu on one kind of screen; TAG names the pictures
+export default async h => {
+  const f = finger(h), T = process.env.TAG; await h.open('manual&keep&scale=' + (process.env.SCALE || '.5')); await h.run(.4); await h.draw(2); await h.pg.waitForTimeout(1200); await h.pg.screenshot({ path: h.OUT + T + '1.png' }); await f.begin(process.env.MODE || 'play', true); await h.run(1.2); await h.shot(T + '2'); await h.eval(() => window.__sn.game.listen()); await h.run(.3); await h.pg.waitForTimeout(300); await h.shot(T + '3'); await h.eval(() => window.__sn.game.menu()); await h.run(.1); await h.pg.waitForTimeout(300); await h.pg.screenshot({ path: h.OUT + T + '4.png' });
+  const over = await h.eval(() => { const r = [], W = innerWidth, H = innerHeight; for (const e of document.querySelectorAll('#panel .felt, #panel button, #hud .round, #pad, #top canvas')) { const b = e.getBoundingClientRect(); if (b.width && (b.left < -1 || b.top < -1 || b.right > W + 1 || b.bottom > H + 1)) r.push((e.id || e.textContent.slice(0, 20) || e.className) + ' ' + [b.left, b.top, b.right, b.bottom].map(Math.round).join()); } return [W, H, r.join('; ') || 'nothing sticks out', 'page scrolls: ' + (document.documentElement.scrollHeight > H + 1)]; }); console.log(T, ...over);
+};

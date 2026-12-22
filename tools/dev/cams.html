@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000}canvas{display:block}</style><canvas id=c></canvas><script type=module>
+import * as T from '../../game/lib/three.js'; import {Gfx,LAYER} from '../../game/js/gfx.js'; import {World3,W} from '../../game/js/scene.js';
+const q=new URLSearchParams(location.search),c=document.getElementById('c'),g=new Gfx(c,{keep:true,quality:+(q.get('q')??1),maxDpr:1}); window.g=g; const t0=performance.now();
+await g.load('../../game/',()=>{}); const w=new World3(g); window.w=w; w.build(); const t1=performance.now();
+const F=1517.85*(+(q.get('f')||1)); const CAM={w:[4.222,2.027,1.408,-96.17,16.34,1.95],nw:[4.155,2.019,1.494,-60.31,10.55,-.77],n:[2.099,1.197,1.082,32.56,4.22,-.94],s:[1.556,3.15,1.375,184.42,16.32,-.02],e:[7.094,1.457,1.592,-76.36,8.99,-.86]};
+const sel=(q.get('cam')||'w'),p=CAM[sel]||sel.split(',').map(Number); g.cam.fov=+(q.get('fov')||67.2); g.cam.position.copy(W(p[0],p[1],p[2])); g.cam.rotation.set(-p[4]*Math.PI/180,-p[3]*Math.PI/180,-(p[5]||0)*Math.PI/180,'YXZ');
+g.resize(innerWidth,innerHeight,1); g.gi.fast=true; w.setLights({lamp:+(q.get('lamp')??1),tree:+(q.get('tree')??1),tv:+(q.get('tv')??0),sconce:+(q.get('sconce')??0),hall:+(q.get('hall')??0)}); if(q.get('exp'))g.exposure=+q.get('exp'); g.allMirrors=true; if(q.get('gi'))g.U.uGiK.value=+q.get('gi'); if(q.get('js'))(0,eval)(q.get('js'));
+w.syncLights(); w.updateFlames(1); w.giBoxes(); g.scene.updateMatrixWorld(true); g.time=1; const t2=performance.now(); for(let i=0;i<3;i++){g.render(.016);} g.envDirty=true; g.render(.016); const px=new Uint8Array(4); g.r.getContext().readPixels(0,0,1,1,6408,5121,px); console.warn('load',Math.round(t1-t0),'render',Math.round(performance.now()-t2),'draws',g.draws,'tris',g.tris); document.title='done';
+</script>

@@ -1,0 +1,2 @@
+import { finger } from './lib.mjs';
+export default async h => { const f = finger(h); await h.open('manual&keep&scale=.7'); await h.eval(() => { localStorage.clear(); window.__sn.game.start('play'); }); await h.run(2.9); await h.shot('in1'); await h.run(.75); await h.shot('in2'); await h.run(.5); await h.shot('in3'); await h.run(2.6); console.log(JSON.stringify(await f.st())); await h.shot('in4'); };

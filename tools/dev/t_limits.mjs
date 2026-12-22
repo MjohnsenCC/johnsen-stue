@@ -1,0 +1,7 @@
+// shader demands against what every WebGL 2 device guarantees: 224 fragment uniform vectors, 256 vertex, 16 textures per stage, 15 varyings
+export default async h => {
+  await h.open('manual&keep&scale=.5' + (process.env.Q || '')); await h.eval(() => window.__sn.game.start('play')); await h.run(3.5); await h.draw(2);
+  console.log(JSON.stringify(await h.eval(() => {
+    const G = window.__sn.gfx, r = G.r, gl = r.getContext(), sz = { [gl.FLOAT_MAT4]: 4, [gl.FLOAT_MAT3]: 3 }, out = []; for (const p of r.info.programs) { const P = p.program, n = gl.getProgramParameter(P, gl.ACTIVE_UNIFORMS); let v = 0, s = 0, big = []; for (let i = 0; i < n; i++) { const u = gl.getActiveUniform(P, i), samp = /SAMPLER/.test(Object.keys(WebGL2RenderingContext).find(k => WebGL2RenderingContext[k] === u.type && /SAMPLER|FLOAT|INT|BOOL/.test(k)) || ''); if (samp) s++; else { const k = (sz[u.type] || 1) * u.size; v += k; if (k > 12) big.push(u.name + ':' + k); } } const fs = gl.getAttachedShaders(P).map(x => gl.getShaderSource(x)).find(x => /out vec4 o/.test(x) && !/gl_Position/.test(x)) || ''; out.push([fs.length, v, s, big.join(' ')]); }
+    out.sort((a, b) => b[1] - a[1]); return { programs: out.length, worst: out.slice(0, 8), tex: r.info.memory.textures, geo: r.info.memory.geometries, limits: [gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS), gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)] }; }), null, 1));
+};

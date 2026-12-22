@@ -1,0 +1,6 @@
+import { finger } from './lib.mjs';
+// pulls every curtain across its window and lets go
+export default async h => {
+  const f = finger(h); await h.pg.setViewportSize({ width: 480, height: 560 }); await h.open('manual&keep&scale=1'); await f.begin('free'); await h.pg.addStyleTag({ content: '#hud,#say{display:none!important}' }); const C = await h.eval(() => window.__sn.w3.cloth.curtains.map(c => [c.box.min.toArray(), c.box.max.toArray()])); console.log(JSON.stringify(C.map(c => c.map(v => v.map(x => +x.toFixed(2))))));
+  for (let i = 0; i < C.length; i++) { const [a, b] = C[i], west = b[0] < -2, m = a.map((v, k) => (v + b[k]) / 2), o = C[i ^ 1], oc = o[0].map((v, k) => (v + o[1][k]) / 2); if (west) await f.face(-.55, m[2] * .5 + oc[2] * .5, [m[0], 1.15, m[2] * .5 + oc[2] * .5]); else await f.face(m[0] * .5 + oc[0] * .5, -.75, [m[0] * .5 + oc[0] * .5, 1.15, m[2]]); const hy = i ? 1.2 : 1.9, p = await f.at([m[0], hy, m[2]]), q = await f.at([m[0] + (oc[0] - m[0]) * .55, hy, m[2] + (oc[2] - m[2]) * .55]); await f.hold(p[0], p[1]); console.log(i, JSON.stringify((await f.st()).hold)); await f.drag(p[0], p[1], q[0], q[1], .8); await h.run(.3); await h.shot('cu' + i + 'a'); await f.up(q[0], q[1]); await h.run(1.6); await h.shot('cu' + i + 'b'); }
+};

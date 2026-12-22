@@ -1,0 +1,8 @@
+// Nudges, drops, spins and rams every object on its own and reports anything that behaves like an explosion. node stress.mjs <part> <of>
+import fs from 'fs'; import { Phys, R } from '../game/js/phys.js'; import { GAME } from './paths.mjs';
+const D = GAME + 'data/', room = JSON.parse(fs.readFileSync(D + 'room.json')), rest = JSON.parse(fs.readFileSync(D + 'rest.json')), part = +(process.argv[2] || 0), of = +(process.argv[3] || 1); await Phys.init(); const ids = new Phys(room, rest).list.filter(b => b.body.isDynamic()).map(b => b.id), out = [];
+const watch = (ph, id, n, lim, name) => { let mx = 0, wm = 0, who = id; for (let i = 0; i < n; i++) { ph.step(); for (const b of ph.list) { if (!b.moving) continue; const v = b.body.linvel(), s = Math.hypot(v.x, v.y, v.z), a = b.body.angvel(), w = Math.hypot(a.x, a.y, a.z); if (s > mx) { mx = s; who = b.id; } wm = Math.max(wm, w); } } if (mx > lim || wm > 160) out.push(`${id.padEnd(10)} ${name.padEnd(6)} fastest ${who} ${mx.toFixed(1)} m/s, spin ${wm.toFixed(0)} rad/s`); };
+const ph = new Phys(room, rest); for (let i = part; i < ids.length; i += of) { const id = ids[i], b = ph.get(id); 
+  ph.reset(); b.body.wakeUp(); b.body.applyImpulse({ x: .02 * b.w, y: 0, z: .02 * b.w }, true); watch(ph, id, 45, .8, 'nudge');
+  if (b.jt) continue; for (const [n, x, y, z] of [['floor', .75, .6, .2], ['table', -.3, 1.0, .75], ['sofa', -.4, 1.0, 1.6]]) { if (b.w > 14 && n !== 'floor') continue; ph.reset(); b.body.setTranslation({ x, y, z }, true); b.body.setAngvel({ x: 3, y: 2, z: 4 }, true); watch(ph, id, 100, 5.2, n); } }
+console.log(out.join('\n') || `part ${part}: nothing odd among ${Math.ceil((ids.length - part) / of)} objects`);

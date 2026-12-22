@@ -1,0 +1,13 @@
+import { finger } from './lib.mjs';
+// everything that answers to a tap
+export default async h => {
+  const f = finger(h); await h.open('manual&keep&scale=.6'); await f.begin('free'); const ONLY = process.env.ONLY; const S = () => h.eval(() => { const g = window.__sn.game, w = g.w3; return Object.fromEntries(Object.entries(w.target).map(([k, v]) => [k, +(+w.state[k] || 0).toFixed(2) + '→' + v]).concat([['train', w.trainGo], ['breeze', g.breeze.toFixed(1)], ['say', document.getElementById('say').classList.contains('on') ? document.getElementById('say').textContent : '']])); });
+  const tap = async (name, from, to, wait = 1.2, low = false) => { await f.face(from[0], from[1], to, low); const s = await f.at(to), hit = await h.eval(([x, y]) => { const g = window.__sn.game; g.input.rayAt(x, y); const c = g.hands.pick(g.input.o, g.input.d, g.input.rad); return c ? c.kind + ' ' + (c.b ? c.b.id : c.o ? c.o.name || c.o.id : c.cloth ? c.cloth.kind : '') : 'nothing'; }, s); await f.tap(s[0], s[1]); await h.run(wait); console.log(name.padEnd(9), 'hit', hit, JSON.stringify(await S())); };
+  const P = id => f.pos(id), up = (p, y) => [p[0], p[1] + y, p[2]];
+  await tap('tv', [.6, .2], up(await P('tv'), 0), 2.5); await h.shot('fr1'); await h.run(2);
+  await tap('lamp', [-.2, .9], up(await P('lamp'), -.35), 1.5); await h.shot('fr2'); await tap('lamp', [-.2, .9], up(await P('lamp'), -.35), 1.2); await tap('tv off', [.6, .2], up(await P('tv'), 0), .3);
+  await tap('sconce', [1.0, .9], await P('sconce'), 1.2); const ac = await P('ac'); console.log('ac at', ac); await tap('ac', [.1, .3], [ac[0] + .22, ac[1] + .16, ac[2]], 1.6); await h.shot('fr3');
+  for (let i = 0; i < 3; i++) await tap('cookie', [-.4, .45], up(await P('cookie'), .01), .5); await tap('jug', [-.9, -.9], up(await P('jug'), .08), .5); await tap('cat', [-1.0, -.35], up(await P('cat'), .33), .6); await h.shot('fr4');
+  await tap('tree', [-.7, -.6], [-1.3, .9, -1.35], .6); const tr = await h.eval(() => window.__sn.w3.train[0].mesh.position.toArray()); await tap('train', [-.6, -.6], up(tr, .03), .8); const st = await h.eval(() => window.__sn.w3.star.mesh.getWorldPosition(window.__sn.w3.star.mesh.position.clone()).toArray()); await tap('star', [-.5, -.5], st, 1.0); await h.shot('fr5'); await tap('star', [-.5, -.5], st, 1.0);
+  for (const id of ['jar1', 'ck1', 'candle1', 'cnd1', 'pillar1']) if (await h.eval(id => !!window.__sn.w3.by[id], id)) await tap(id, [-.3, .6], up(await P(id), .05), .8); console.log('ids with flames:', await h.eval(() => window.__sn.ph.list.filter(b => b.w3 && b.w3.flame).map(b => b.id).join(' '))); await h.shot('fr6');
+};

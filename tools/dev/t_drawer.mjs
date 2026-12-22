@@ -1,0 +1,9 @@
+import { finger } from './lib.mjs';
+export default async h => { const f = finger(h); await h.open('manual&keep&scale=.3'); await f.begin('play');
+  const dr = id => h.eval(id => { const g = window.__sn.game, b = g.ph.get(id), v = b.body.linvel(); return { o: +g._opened(b).toFixed(3), p: [b.cur.p.x, b.cur.p.z].map(v => +v.toFixed(3)), slp: b.body.isSleeping(), v: [v.x, v.z].map(v => +v.toFixed(2)), ben: [g.ph.get('bench').cur.p.x, g.ph.get('bench').cur.p.z].map(v => +v.toFixed(3)) }; }, id);
+  await f.face(.45, -.25, [1.2, .2, -1.25]); let p = await f.at([1.2655 + .012, .187, -1.3257 + .03]); console.log('before', JSON.stringify(await dr('drawer2'))); await f.hold(p[0], p[1]); for (let i = 0; i < 5; i++) { await f.drag(p[0] - 8 * i, p[1] + 30 * i, p[0] - 8 * i - 8, p[1] + 30 * i + 30, .16); const H = await h.eval(() => { const h = window.__sn.game.hands.h; return h && { T: h.T.toArray().map(v => +v.toFixed(2)), g: h.goal.toArray().map(v => +v.toFixed(2)), A: [h.A.x, h.A.y, h.A.z].map(v => +v.toFixed(2)) }; }); console.log(JSON.stringify(await dr('drawer2')), JSON.stringify(H)); } await f.up(p[0] - 40, p[1] + 150); await h.run(.6); console.log('after', JSON.stringify(await dr('drawer2')), JSON.stringify(await f.st()));
+  // tap opens and shuts
+  await f.face(.45, -.25, [1.2, .2, -1.25]); p = await f.at([.9052 + .012, .187, -1.5337 + .03]); await f.tap(p[0], p[1]); await h.run(1.2); console.log('tap', JSON.stringify(await dr('drawer1'))); p = await f.obj('drawer1'); await f.tap(p[0], p[1]); await h.run(1.6); console.log('tap2', JSON.stringify(await dr('drawer1')), JSON.stringify(await f.st()));
+  // the door
+  await f.face(1.3, .9, [1.46, 1.0, 2.26]); p = await f.at([1.35, 1.0, 2.24]); await f.tap(p[0], p[1]); await h.run(1.8); console.log('door', JSON.stringify(await dr('door')));
+};
